@@ -19,7 +19,12 @@ class HomePage extends GetView<HomeController> {
             subtitle: const Text('View a list of posts from a remote API.'),
             onTap: () => controller.navigateToPosts(),
           ),
-          // You can add more list tiles here to navigate to other features.
+          ListTile(
+            leading: const Icon(Icons.settings),
+            title: const Text('Settings Demo'),
+            subtitle: const Text('Change settings and persist them locally.'),
+            onTap: () => controller.navigateToSettings(),
+          ),
         ],
       ),
     );

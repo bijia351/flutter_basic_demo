@@ -15,10 +15,19 @@
 - **状态管理**: `GetX` (使用 `GetxController` 管理页面状态)
 - **网络请求**: `Dio` (作为 HTTP 客户端) + `Retrofit` (用于生成类型安全的 API 客户端)
 - **JSON 序列化**: `json_serializable` + `json_annotation`
+- **本地存储**: `Hive` (一个高性能的纯 Dart Key-Value 数据库)
 - **依赖注入**: `GetX` (通过中央 `Injector` 管理核心依赖，通过 `Bindings` 管理页面依赖)
 - **路由管理**: `GetX` (使用 `Get.to`, `Get.offAll` 等进行页面导航)
 
 ---
+
+## 需要环境
+• Java 版本（21）
+• Gradle 版本（8.5）
+• AGP 版本（8.3.0)
+• Dart version 3.4.3
+• Flutter version (3.22.2)
+
 
 ## 最终目录结构
 
@@ -102,11 +111,18 @@ lib/
 -   所有环境相关（特别是 `baseUrl`）的常量都集中在 `core/config/env.dart` 中。
 -   **好处**: 方便未来通过 `flutter_dotenv` 或编译时变量等方式，轻松实现开发、测试、生产环境的切换。
 
+### 5. 抽象化的本地存储
+
+-   **封装**: 我们没有直接在业务代码中使用 `Hive`，而是在 `core/storage/storage_service.dart` 中创建了一个 `StorageService` 进行封装。
+-   **好处**:
+    -   **解耦**: 业务代码只依赖 `StorageService` 提供的接口 (`get`, `set`, `delete`)，完全不知道底层用的是 `Hive`。
+    -   **易于替换**: 未来如果想更换为 `MMKV` 或 `shared_preferences`，只需要修改 `StorageService` 内部的实现，业务代码一行都不用改。
+
 ---
 
-## 下一步行动计划
+## 遵循以下步骤
 
-项目当前已包含一个 `home` 模块和一个 `posts` 模块作为最佳实践的完整示例。后续开发新功能时，应遵循以下步骤：
+项目当前已包含 `home`, `posts`, `settings` 三个模块作为最佳实践的完整示例。后续开发新功能时，应遵循以下步骤：
 
 1.  在 `features` 目录下创建新的功能模块。
 2.  按照 `Domain -> Data -> Presentation` 的顺序创建文件。
@@ -116,3 +132,8 @@ lib/
 6.  在 `Presentation` 层创建 `Controller`, `Binding` 和 `Page`。
 7.  在 `core/routing/` 中添加新页面的路由。
 8.  从 `HomePage` 或其他页面添加入口以导航到新页面。
+
+## 截图展示
+![img_1_home.png](screenshort/img_1_home.png)
+![img_2_loading.png](screenshort/img_2_loading.png)
+![img_3_list.png](screenshort/img_3_list.png)

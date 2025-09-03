@@ -5,4 +5,8 @@ class HomeController extends GetxController {
   void navigateToPosts() {
     Get.toNamed(Routes.POSTS);
   }
+
+  void navigateToSettings() {
+    Get.toNamed(Routes.SETTINGS);
+  }
 }
