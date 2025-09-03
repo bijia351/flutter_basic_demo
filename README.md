@@ -1,6 +1,7 @@
 # Flutter 项目架构指南 (最佳实践版)
 
-本项目采用经过精炼的 **Clean Architecture + Feature-First** 架构模式，旨在实现高度解耦、易于测试和可维护的代码库。该架构强制执行一个核心依赖规则：
+本项目采用经过精炼
+的 **Clean Architecture + Feature-First** 架构模式，旨在实现高度解耦、易于测试和可维护的代码库。该架构强制执行一个核心依赖规则：
 
 > **外层可以依赖内层，但内层绝不能知道外层的任何信息。**
 
@@ -16,6 +17,7 @@
 - **网络请求**: `Dio` (作为 HTTP 客户端) + `Retrofit` (用于生成类型安全的 API 客户端)
 - **JSON 序列化**: `json_serializable` + `json_annotation`
 - **本地存储**: `Hive` (一个高性能的纯 Dart Key-Value 数据库)
+- **数据库**: `sqflite` (一个强大的 Flutter 数据库插件)
 - **依赖注入**: `GetX` (通过中央 `Injector` 管理核心依赖，通过 `Bindings` 管理页面依赖)
 - **路由管理**: `GetX` (使用 `Get.to`, `Get.offAll` 等进行页面导航)
 
@@ -122,7 +124,7 @@ lib/
 
 ## 遵循以下步骤
 
-项目当前已包含 `home`, `posts`, `settings` 三个模块作为最佳实践的完整示例。后续开发新功能时，应遵循以下步骤：
+项目当前已包含 `home`, `posts`, `settings`, `database` 四个模块作为最佳实践的完整示例。后续开发新功能时，应遵循以下步骤：
 
 1.  在 `features` 目录下创建新的功能模块。
 2.  按照 `Domain -> Data -> Presentation` 的顺序创建文件。
@@ -134,6 +136,7 @@ lib/
 8.  从 `HomePage` 或其他页面添加入口以导航到新页面。
 
 ## 截图展示
-![img_1_home.png](screenshort/img_1_home.png)
-![img_2_loading.png](screenshort/img_2_loading.png)
-![img_3_list.png](screenshort/img_3_list.png)
+![img.png](screenshort/img.png)
+![img_1.png](screenshort/img_1.png)
+![img_2.png](screenshort/img_2.png)
+![img_3.png](screenshort/img_3.png)

@@ -25,6 +25,12 @@ class HomePage extends GetView<HomeController> {
             subtitle: const Text('Change settings and persist them locally.'),
             onTap: () => controller.navigateToSettings(),
           ),
+          ListTile(
+            leading: const Icon(Icons.list_alt),
+            title: const Text('Database Demo'),
+            subtitle: const Text('A demo of local database with sqflite.'),
+            onTap: () => controller.navigateToTodos(),
+          ),
         ],
       ),
     );

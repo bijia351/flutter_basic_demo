@@ -5,6 +5,8 @@ import '../../features/posts/presentation/bindings/posts_binding.dart';
 import '../../features/posts/presentation/pages/posts_page.dart';
 import '../../features/settings/presentation/bindings/settings_binding.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/database/presentation/bindings/todos_binding.dart';
+import '../../features/database/presentation/pages/todos_page.dart';
 
 part 'app_routes.dart';
 
@@ -26,6 +28,11 @@ class AppPages {
       name: _Paths.SETTINGS,
       page: () => const SettingsPage(),
       binding: SettingsBinding(),
+    ),
+    GetPage(
+      name: _Paths.TODOS,
+      page: () => const TodosPage(),
+      binding: TodosBinding(),
     ),
   ];
 }

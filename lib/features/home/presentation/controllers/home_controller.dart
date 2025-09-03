@@ -9,4 +9,8 @@ class HomeController extends GetxController {
   void navigateToSettings() {
     Get.toNamed(Routes.SETTINGS);
   }
+
+  void navigateToTodos() {
+    Get.toNamed(Routes.TODOS);
+  }
 }
