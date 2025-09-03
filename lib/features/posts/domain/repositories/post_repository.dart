@@ -1,8 +1,7 @@
+import '../../../../core/utils/result.dart';
 import '../entities/post_entity.dart';
 
 abstract class PostRepository {
   /// Fetches a list of posts.
-  ///
-  /// Throws an exception if the request fails.
-  Future<List<PostEntity>> getPosts();
+  Future<Result<List<PostEntity>, Exception>> getPosts();
 }

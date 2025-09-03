@@ -1,3 +1,4 @@
+import '../../../../core/utils/result.dart';
 import '../entities/post_entity.dart';
 import '../repositories/post_repository.dart';
 
@@ -6,7 +7,7 @@ class GetPostsUseCase {
 
   GetPostsUseCase(this._repository);
 
-  Future<List<PostEntity>> call() async {
+  Future<Result<List<PostEntity>, Exception>> call() async {
     // In a real app, you might have more complex business logic here.
     // For example, fetching from cache first, then network if cache is empty,
     // or combining data from multiple sources.

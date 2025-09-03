@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'core/config/env.dart';
+import 'core/di/injector.dart';
 import 'core/network/dio_client.dart';
 import 'core/routing/app_pages.dart';
 
 void main() async {
   // 初始化网络配置
-  // 使用 JSONPlaceholder 作为示例 API
-  DioClient.init(baseUrl: 'https://jsonplaceholder.typicode.com');
+  DioClient.init(baseUrl: Env.baseUrl);
+
+  // 初始化依赖注入
+  Injector.setup();
 
   runApp(const MyApp());
 }

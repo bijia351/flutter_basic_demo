@@ -1,4 +1,4 @@
-# Flutter 项目架构指南
+# Flutter 项目架构指南 (最佳实践版)
 
 本项目采用经过精炼的 **Clean Architecture + Feature-First** 架构模式，旨在实现高度解耦、易于测试和可维护的代码库。该架构强制执行一个核心依赖规则：
 
@@ -14,8 +14,8 @@
 
 - **状态管理**: `GetX` (使用 `GetxController` 管理页面状态)
 - **网络请求**: `Dio` (作为 HTTP 客户端) + `Retrofit` (用于生成类型安全的 API 客户端)
-- **JSON 序列化**: `json_serializable` (与 Retrofit 配合，实现模型的自动转换)
-- **依赖注入**: `GetX` (使用 `Get.put`, `Get.lazyPut` 等进行依赖管理)
+- **JSON 序列化**: `json_serializable` + `json_annotation`
+- **依赖注入**: `GetX` (通过中央 `Injector` 管理核心依赖，通过 `Bindings` 管理页面依赖)
 - **路由管理**: `GetX` (使用 `Get.to`, `Get.offAll` 等进行页面导航)
 
 ---
@@ -27,88 +27,92 @@ lib/
 ├── app/                          # 应用级通用代码 (跨功能共享)
 │   ├── common/                   # 通用常量、枚举、扩展方法等
 │   ├── theme/                    # 全局主题和样式
-│   └── widgets/                  # 全局共享组件 (如自定义对话框、通用列表项)
+│   └── widgets/                  # 全局共享组件
 │
 ├── core/                         # 核心基础，与业务无关
 │   ├── config/                   # 环境变量、日志配置
-│   ├── network/                  # 网络客户端封装 (Dio 实例、拦截器、Retrofit 客户端基类)
-│   ├── routing/                  # 路由管理 (定义应用的所有路由)
-│   └── utils/                    # 纯粹的、无依赖的工具类 (加密、验证器)
+│   ├── di/                       # 依赖注入 (中央 Injector)
+│   ├── network/                  # 网络客户端封装 (Dio 实例、拦截器)
+│   ├── routing/                  # 路由管理 (AppPages, AppRoutes)
+│   └── utils/                    # 工具类 (Result 类型、验证器等)
 │
 ├── features/                     # 核心业务模块
-│   └── a_specific_feature/       # 示例：一个具体的业务模块 (如 'trade' 或 'user_profile')
+│   └── a_specific_feature/       # 示例：一个具体的业务模块
 │       │
 │       ├── data/                 # --- 数据层 (实现细节) ---
-│       │   ├── datasources/      # 数据源 (Remote: Retrofit API Service; Local: 数据库/缓存)
-│       │   │   └── feature_remote_datasource.dart
-│       │   ├── models/           # 数据传输模型 (DTOs)，使用 json_serializable 生成
-│       │   │   └── feature_model.dart
+│       │   ├── datasources/      # 数据源 (Remote: Retrofit API Service)
+│       │   ├── models/           # 数据传输模型 (DTOs)
 │       │   └── repositories/     # 数据仓库的【实现】
-│       │       └── feature_repository_impl.dart
 │       │
 │       ├── domain/               # --- 领域层 (业务核心) ---
-│       │   ├── entities/         # 业务实体 (纯粹的 Dart 对象，代表核心业务)
-│       │   │   └── feature_entity.dart
+│       │   ├── entities/         # 业务实体 (纯粹的 Dart 对象)
 │       │   ├── repositories/     # 数据仓库的【抽象接口】
-│       │   │   └── feature_repository.dart
-│       │   └── usecases/         # 用例/交互器 (封装单一业务逻辑)
-│       │       └── get_feature_data_usecase.dart
+│       │   └── usecases/         # 用例/交互器
 │       │
 │       └── presentation/         # --- 表现层 (UI 和状态) ---
-│           ├── bindings/         # GetX 依赖绑定
-│           │   └── feature_binding.dart
+│           ├── bindings/         # GetX 依赖绑定 (Controller, UseCase)
 │           ├── controllers/      # 状态管理器 (GetxController)
-│           │   └── feature_controller.dart
-│           ├── pages/            # 页面/屏幕
-│           │   └── feature_page.dart
-│           └── widgets/          # 该模块私有的、不可复用的组件
-│               └── private_widget.dart
+│           └── pages/            # 页面/屏幕
 │
-└── main.dart                     # 应用入口，初始化核心服务、设置全局 Binding 等
+└── main.dart                     # 应用入口，初始化核心服务
 ```
 
 ---
 
-## 为什么这个结构能应对复杂性？
+## 最佳实践亮点
 
-1.  **隔离业务核心 (Domain Layer)**
-    -   `Domain` 层是整个架构的心脏。它只包含纯粹的业务逻辑（usecases）和业务对象（entities），**不依赖任何外部框架（没有 Flutter、没有 GetX、没有 Dio）**。
-    -   **好处**: 业务逻辑变得非常稳定、可独立测试。无论 UI 框架或网络库如何更换，`Domain` 层都无需任何改动。
+### 1. 健壮的错误处理 (Result 类型)
 
-2.  **清晰的数据流与职责划分**
-    -   一个典型的流程如下：
-        1.  **Page (UI)**: 用户操作触发 `Controller` 的方法。
-        2.  **Controller (`GetxController`)**: 调用对应的 `UseCase` 来处理业务请求。
-        3.  **UseCase**: 通过 `Repository` 的抽象接口请求数据。它封装了单一、具体的业务规则。
-        4.  **RepositoryImpl**: 作为 `Repository` 接口的实现，它决定从哪个 `DataSource` 获取数据。
-        5.  **DataSource**: 使用 `Retrofit` 客户端调用远程 API，获取原始的 `Model` 数据。
-        6.  **RepositoryImpl**: 将 `Model` (数据传输对象) 转换为业务 `Entity` (领域对象)，并返回给 `UseCase`。
-        7.  **UseCase**: 可能在返回数据前，对 `Entity` 执行额外的业务逻辑，最终将结果返回给 `Controller`。
-        8.  **Controller**: 更新自身的状态（例如，使用 `.obs` 变量），`GetX` 会自动刷新相关的 UI 部件。
+我们不直接在代码中抛出和捕捉 `Exception`，而是使用一个自定义的 `Result` 密封类来封装操作结果。
 
-3.  **类型安全的网络层**
-    -   通过 `Retrofit` 和 `json_serializable`，我们可以将 API 定义转化为 Dart 代码。
-    -   **好处**:
-        -   **编译时检查**: 请求参数、URL 路径和响应模型的错误可以在编译时被发现，而不是在运行时。
-        -   **代码简洁**: 无需手动编写繁琐的 `Dio` 调用和 `JSON` 解析代码。
+-   **定义**: 在 `core/utils/result.dart` 中定义了 `Result<Success, Failure>`。
+-   **流程**: `Repository` 层返回 `Future<Result<...>>`。`UseCase` 层透传它。`Controller` 层使用 `switch` 表达式来优雅地处理成功或失败的情况，并更新 UI 状态。
+-   **好处**:
+    -   **类型安全**: 强制开发者处理失败情况，避免了忘记 `try-catch` 导致的运行时崩溃。
+    -   **代码清晰**: 数据流是线性的，没有了 `try-catch` 块的嵌套，代码更易读。
 
-4.  **高效的状态管理和依赖注入**
-    -   `GetX` 提供了一个轻量级且高性能的解决方案。
-    -   **好处**:
-        -   **按需加载**: 使用 `Bindings`，`Controller` 及其依赖项只在对应页面被访问时才会被实例化。
-        -   **解耦 UI 和逻辑**: `Controller` 承载了所有的业务逻辑和状态，让 `Page` 只负责渲染 UI，保持了视图层的纯净。
+### 2. 分层的依赖注入
+
+我们结合了中央依赖注入和模块化绑定的优点：
+
+-   **中央 Injector (`core/di/injector.dart`)**:
+    -   负责注册应用级的单例依赖，主要是 `Data` 层的 `DataSource` 和 `Repository` 实现。
+    -   在 `main.dart` 中一次性初始化。
+    -   使用 `fenix: true` 确保核心依赖在被意外移除后能够重建。
+-   **模块化 Bindings (`features/.../bindings`)**:
+    -   每个功能模块的 `Binding` 只负责注册该模块所需的 `UseCase` 和 `Controller`。
+    -   依赖于已经在中央 `Injector` 中注册好的 `Repository`。
+-   **好处**:
+    -   **职责清晰**: 全局依赖和页面依赖分离，易于管理。
+    -   **懒加载**: 页面相关的依赖（Controller, UseCase）只有在访问该页面时才会被实例化，节省资源。
+
+### 3. 清晰的数据流
+
+一个典型的流程如下：
+
+1.  **Page (UI)**: 用户操作触发 `Controller` 的方法。
+2.  **Controller**: 调用 `UseCase`。
+3.  **UseCase**: 通过 `Get.find<Repository>()` 获取仓库实例，并调用其方法。
+4.  **RepositoryImpl**: 调用 `DataSource` 获取数据，并将网络请求的成功或失败结果封装成 `Result` 对象返回。
+5.  **Controller**: 接收 `Result` 对象，通过 `switch` 判断是 `Success` 还是 `Failure`，并更新对应的 `.obs` 状态变量。
+6.  **Page (UI)**: `Obx` 组件监听到状态变化，自动刷新 UI。
+
+### 4. 环境配置
+
+-   所有环境相关（特别是 `baseUrl`）的常量都集中在 `core/config/env.dart` 中。
+-   **好处**: 方便未来通过 `flutter_dotenv` 或编译时变量等方式，轻松实现开发、测试、生产环境的切换。
 
 ---
 
 ## 下一步行动计划
 
-1.  **搭建骨架**: 在项目中创建 `core`, `app`, `features` 这些基础目录。
-2.  **引入依赖**: 在 `pubspec.yaml` 中添加 `get`, `dio`, `retrofit`, `json_serializable` 等核心库。
-3.  **配置网络层**: 在 `core/network/` 中设置 `Dio` 的单例、拦截器，并为 `Retrofit` 创建一个基础配置。
-4.  **迁移试点**:
-    -   选择一个最简单的现有功能（或创建一个新功能），按照 `Data -> Domain -> Presentation` 的完整结构进行构建。
-    -   创建 `Model` 并配置 `json_serializable`。
-    -   创建 `Retrofit` 数据源。
-    -   实现 `Repository` 和 `UseCase`。
-    -   最后，创建 `Controller`, `Binding` 和 `Page` 来展示数据。
-5.  **制定规范**: 在试点成功后，将这次实践的经验总结成文档，作为团队未来开发新功能和改造旧功能的统一规范。
+项目当前已包含一个 `home` 模块和一个 `posts` 模块作为最佳实践的完整示例。后续开发新功能时，应遵循以下步骤：
+
+1.  在 `features` 目录下创建新的功能模块。
+2.  按照 `Domain -> Data -> Presentation` 的顺序创建文件。
+3.  在 `Domain` 层定义 `Entity`, `Repository` 接口和 `UseCase`。
+4.  在 `Data` 层创建 `Model`, `DataSource` 和 `Repository` 实现。
+5.  在 `core/di/injector.dart` 中注册新的 `DataSource` 和 `Repository`。
+6.  在 `Presentation` 层创建 `Controller`, `Binding` 和 `Page`。
+7.  在 `core/routing/` 中添加新页面的路由。
+8.  从 `HomePage` 或其他页面添加入口以导航到新页面。

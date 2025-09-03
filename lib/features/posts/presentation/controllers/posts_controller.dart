@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../../../core/utils/result.dart';
 import '../../domain/entities/post_entity.dart';
 import '../../domain/usecases/get_posts_usecase.dart';
 
@@ -19,15 +20,18 @@ class PostsController extends GetxController {
   }
 
   Future<void> fetchPosts() async {
-    try {
-      isLoading(true);
-      errorMessage('');
-      final result = await _getPostsUseCase();
-      posts.assignAll(result);
-    } catch (e) {
-      errorMessage(e.toString());
-    } finally {
-      isLoading(false);
+    isLoading(true);
+    errorMessage('');
+
+    final result = await _getPostsUseCase();
+
+    switch (result) {
+      case Success(value: final postList):
+        posts.assignAll(postList);
+      case Failure(exception: final e):
+        errorMessage(e.toString());
     }
+
+    isLoading(false);
   }
 }
